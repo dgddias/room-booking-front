@@ -9,6 +9,7 @@ import RoomScheduleView from './components/RoomScheduleView.tsx';
 
 import {Package, CalendarCheck, Home, Loader2, AlertTriangle} from 'lucide-react';
 import logoSymbol from "@/src/assets/images/symbol-cross.svg";
+import Header2 from "@/src/components/Header2.tsx";
 
 // URL do Backend (Substitua pela sua URL real)
 const API_URL = 'https://seu-backend-api.com/v1';
@@ -107,7 +108,7 @@ const App: React.FC = () => {
 
     return (
         <div className="min-h-screen flex flex-col bg-cross-light text-slate-800">
-            <Header currentView={view} setView={(v) => {
+            <Header2 currentView={view} setView={(v) => {
                 setView(v);
                 setViewingScheduleRoom(null);
             }}/>
