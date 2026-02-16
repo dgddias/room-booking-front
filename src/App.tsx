@@ -1,5 +1,5 @@
 import React, {useState, useEffect} from 'react';
-import {ViewState, Reservation, Room} from './types.ts';
+import {ViewState, Reservation, Room, CreateReservationRequest} from './types.ts';
 import {ROOMS} from './constants.ts';
 import RoomList from './components/RoomList.tsx';
 import BookingModal from './components/BookingModal.tsx';
@@ -9,9 +9,10 @@ import RoomScheduleView from './components/RoomScheduleView.tsx';
 import {Package, CalendarCheck, Home, Loader2, AlertTriangle} from 'lucide-react';
 import logoSymbol from "@/src/assets/images/symbol-cross.svg";
 import Header2 from "@/src/components/Header2.tsx";
+import {api} from "@/src/services/api.ts";
 
 // URL do Backend (Substitua pela sua URL real)
-const API_URL = 'https://seu-backend-api.com/v1';
+const API_URL = 'http://localhost:3001';
 
 const App: React.FC = () => {
     const [view, setView] = useState<ViewState>('HOME');
@@ -19,19 +20,25 @@ const App: React.FC = () => {
     const [viewingScheduleRoom, setViewingScheduleRoom] = useState<Room | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [reservations, setReservations] = useState<Reservation[]>([])
 
+    {/*
     const [reservations, setReservations] = useState<Reservation[]>(() => {
-        const saved = localStorage.getItem('cross_reservations');
-        return saved ? JSON.parse(saved) : [];
+       // const saved = localStorage.getItem('cross_reservations');
+       // return saved ? JSON.parse(saved) : [];
     });
+    */}
+
+
 
     // Busca inicial do backend
     useEffect(() => {
         const fetchReservations = async () => {
             setIsLoading(true);
             try {
-                // Exemplo de busca: const response = await axios.get(`${API_URL}/reservations`);
-                // setReservations(response.data);
+                const {data} = await api.get(`/reservations`);
+                setReservations(data.reservations);
+                console.log('Reservas carregadas com sucesso:', data);
                 console.log('Tentando sincronizar com backend...');
             } catch (err) {
                 console.error('Erro ao buscar reservas do servidor:', err);
@@ -45,9 +52,7 @@ const App: React.FC = () => {
     }, []);
 
     // Persistência Local de Fallback
-    useEffect(() => {
-        localStorage.setItem('cross_reservations', JSON.stringify(reservations));
-    }, [reservations]);
+    // useEffect com local storage para salvar as reservas no navegador
 
     const handleBookRoom = (room: Room) => {
         setSelectedRoom(room);
@@ -60,28 +65,22 @@ const App: React.FC = () => {
 
     const handleConfirmBooking = async (reservationData: Omit<Reservation, 'id' | 'createdAt'>) => {
         setIsLoading(true);
-        const newId = Math.random().toString(36).substring(2, 9);
-        const newReservation: Reservation = {
+        const newReservation: CreateReservationRequest = {
             ...reservationData,
-            id: newId,
-            createdAt: new Date().toISOString()
         };
 
         try {
-            // Envio para o backend
-            // await axios.post(`${API_URL}/reservations`, newReservation);
 
-            setReservations(prev => [...prev, newReservation]);
+            const {data} = await api.post(`/reservations`, newReservation);
+
+            setReservations(prev => [...prev, data.reservation]);
             setSelectedRoom(null);
             setView('RESERVATIONS');
+
             //console.log('Reserva enviada com sucesso ao backend:', newReservation);
         } catch (err) {
-            console.error('Erro ao salvar reserva no backend:', err);
-            alert('Erro ao conectar com o servidor. A reserva foi salva apenas localmente.');
-            // Fallback local se o servidor falhar
-            setReservations(prev => [...prev, newReservation]);
-            setSelectedRoom(null);
-            setView('RESERVATIONS');
+            console.error("Erro ao salvar reserva no backend:", err);
+            setError("Não foi possível salvar a reserva. Tente novamente.");
         } finally {
             setIsLoading(false);
         }
@@ -91,8 +90,7 @@ const App: React.FC = () => {
         setIsLoading(true);
         try {
             // Notifica backend da exclusão
-            // await axios.delete(`${API_URL}/reservations/${id}`);
-
+            await api.delete(`/reservations/${id}`);
             setReservations(prev => prev.filter(r => r.id !== id));
             console.log(`Reserva ${id} removida do backend`);
         } catch (err) {

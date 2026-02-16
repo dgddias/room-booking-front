@@ -29,4 +29,7 @@ export interface Reservation {
   createdAt: string;
 }
 
+export type CreateReservationRequest = Omit<Reservation, "id" | "createdAt">;
+
+
 export type ViewState = 'HOME' | 'BOOKING' | 'RESERVATIONS' | 'ROOM_SCHEDULE';
