@@ -1,7 +1,6 @@
 import React, {useState, useEffect} from 'react';
 import {ViewState, Reservation, Room} from './types.ts';
 import {ROOMS} from './constants.ts';
-import Header from './components/Header.tsx';
 import RoomList from './components/RoomList.tsx';
 import BookingModal from './components/BookingModal.tsx';
 import ReservationsView from './components/ReservationsView.tsx';
