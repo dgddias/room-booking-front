@@ -48,7 +48,7 @@ const App: React.FC = () => {
     // Persistência Local de Fallback
     useEffect(() => {
         localStorage.setItem('cross_reservations', JSON.stringify(reservations));
-    }, []);
+    }, [reservations]);
 
     const handleBookRoom = (room: Room) => {
         setSelectedRoom(room);
@@ -75,7 +75,7 @@ const App: React.FC = () => {
             setReservations(prev => [...prev, newReservation]);
             setSelectedRoom(null);
             setView('RESERVATIONS');
-            console.log('Reserva enviada com sucesso ao backend:', newReservation);
+            //console.log('Reserva enviada com sucesso ao backend:', newReservation);
         } catch (err) {
             console.error('Erro ao salvar reserva no backend:', err);
             alert('Erro ao conectar com o servidor. A reserva foi salva apenas localmente.');
@@ -96,8 +96,6 @@ const App: React.FC = () => {
 
             setReservations(prev => prev.filter(r => r.id !== id));
             console.log(`Reserva ${id} removida do backend`);
-
-            localStorage.removeItem('cross_reservations');
         } catch (err) {
             console.error('Erro ao deletar no backend:', err);
             setReservations(prev => prev.filter(r => r.id !== id));
