@@ -307,21 +307,21 @@ const ReservationsView: React.FC<ReservationsViewProps> = ({ reservations, rooms
                                                 <div className="bg-white border border-slate-100 rounded-[20px] md:rounded-[28px] p-4 md:p-6 flex flex-col md:flex-row md:items-center gap-4 md:gap-6 transition-all hover:shadow-xl hover:border-slate-200">
 
                                                     {/* Horário (Destaque no Mobile) */}
-                                                    <div className={`w-full md:w-28 shrink-0 flex flex-row md:flex-col items-center justify-between md:justify-center p-3 md:p-4 rounded-xl md:rounded-2xl border-2 bg-slate-50/50 ${roomBorder} ${roomText}`}>
-                                                        <div className="flex md:flex-col items-center gap-2 md:gap-0">
+                                                    <div className={`w-full md:w-44 shrink-0 flex flex-row items-center justify-between p-3 md:p-4 rounded-xl md:rounded-2xl border-2 bg-slate-50/50 ${roomBorder} ${roomText}`}>
+                                                        <div className="flex items-center gap-2">
                                                             <Clock size={14} className="md:hidden" />
-                                                            <span className="text-xs md:text-sm font-black leading-none">{res.startTime}</span>
+                                                            <span className="text-xs md:text-lg font-black leading-none">{res.startTime}</span>
                                                         </div>
-                                                        <div className={`hidden md:block w-4 h-0.5 my-2 opacity-20 ${roomColor}`}></div>
+                                                        <div className={`hidden md:block w-4 h-1 my-2 opacity-20 ${roomColor}`}></div>
                                                         <div className="md:hidden text-xs opacity-20 font-black">ÀS</div>
-                                                        <span className="text-xs md:text-sm font-black leading-none">{res.endTime}</span>
+                                                        <span className="text-xs md:text-lg font-black leading-none">{res.endTime}</span>
                                                     </div>
 
                                                     {/* Info Principal */}
                                                     <div className="flex-grow min-w-0">
                                                         <div className="flex flex-wrap items-center gap-2 mb-2">
                                                             <span className="text-[8px] md:text-[9px] font-black text-slate-300 uppercase tracking-widest shrink-0">REF: {res.id}</span>
-                                                            <div className={`px-2 py-0.5 rounded-md text-[8px] md:text-[9px] font-black uppercase tracking-wider text-white ${roomColor} truncate max-w-[140px]`}>
+                                                            <div className={`px-2 py-0.5 rounded-md text-[8px] md:text-[9px] font-black uppercase tracking-wider text-white ${roomColor} truncate max-w-[140px] md:max-w-[240px]`}>
                                                                 {room?.name}
                                                             </div>
                                                         </div>
