@@ -50,7 +50,8 @@ const BookingModal: React.FC<BookingModalProps> = ({room, existingReservations, 
     const roomAccentFocusBorder = isSmall ? 'focus:border-cross-secondary' : 'focus:border-cross-primary';
 
     const reservationsOnDate = useMemo(() => {
-        return existingReservations.filter(r => r.roomId === room.id && r.date === formData.date);
+        const safeReservations = Array.isArray(existingReservations) ? existingReservations : [];
+        return safeReservations.filter(r => r.roomId === room.id && r.date === formData.date);
     }, [formData.date, existingReservations, room.id]);
 
     const startOptions = useMemo(() => {

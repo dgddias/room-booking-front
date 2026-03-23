@@ -60,7 +60,9 @@ const ReservationsView: React.FC<ReservationsViewProps> = ({ reservations, rooms
 
     // Lógica de Filtragem e Agrupamento
     const filteredAndGroupedReservations = useMemo(() => {
-        let filtered = [...reservations];
+        // Garantia de que reservations é um array para evitar erro "is not iterable"
+        const safeReservations = Array.isArray(reservations) ? reservations : [];
+        let filtered = [...safeReservations];
 
         if (filterRoom !== 'all') {
             filtered = filtered.filter(res => res.roomId === filterRoom);
@@ -121,7 +123,7 @@ const ReservationsView: React.FC<ReservationsViewProps> = ({ reservations, rooms
                 <div className="w-full md:w-auto">
                     <div className="bg-cross-primary text-white px-5 py-3 rounded-2xl shadow-lg flex items-center justify-center md:justify-start gap-3">
                         <CalendarDays size={18} />
-                        <span className="text-[10px] font-black uppercase tracking-[0.1em]">{reservations.length} Eventos</span>
+                        <span className="text-[10px] font-black uppercase tracking-[0.1em]">{Array.isArray(reservations) ? reservations.length : 0} Eventos</span>
                     </div>
                 </div>
             </div>
