@@ -1,7 +1,7 @@
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Reservation, Room } from '../types';
-import { Calendar, Clock, User, ArrowLeft, Info, CalendarCheck } from 'lucide-react';
+import { Calendar, Clock, User, ArrowLeft, Info, CalendarCheck, History } from 'lucide-react';
 
 interface RoomScheduleViewProps {
     room: Room;
@@ -10,16 +10,23 @@ interface RoomScheduleViewProps {
 }
 
 const RoomScheduleView: React.FC<RoomScheduleViewProps> = ({ room, reservations, onBack }) => {
+    const [showPast, setShowPast] = useState(false);
+
     const groupedReservations = useMemo(() => {
         const groups: Record<string, Reservation[]> = {};
         const safeReservations = Array.isArray(reservations) ? reservations : [];
+        const todayStr = new Date().toISOString().split('T')[0];
 
         // Ordenar todas as reservas
-        const sorted = [...safeReservations].sort((a, b) => {
+        let sorted = [...safeReservations].sort((a, b) => {
             const dateCompare = a.date.localeCompare(b.date);
             if (dateCompare !== 0) return dateCompare;
             return a.startTime.localeCompare(b.startTime);
         });
+
+        if (!showPast) {
+            sorted = sorted.filter(res => res.date >= todayStr);
+        }
 
         sorted.forEach(res => {
             if (!groups[res.date]) groups[res.date] = [];
@@ -27,10 +34,10 @@ const RoomScheduleView: React.FC<RoomScheduleViewProps> = ({ room, reservations,
         });
 
         return Object.entries(groups).sort(([dateA], [dateB]) => dateA.localeCompare(dateB));
-    }, [reservations]);
+    }, [reservations, showPast]);
 
     return (
-        <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-200 pb-8">
                 <div className="flex items-center gap-6">
                     <button
@@ -47,13 +54,26 @@ const RoomScheduleView: React.FC<RoomScheduleViewProps> = ({ room, reservations,
                     </div>
                 </div>
 
-                <div className="flex items-center gap-4 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-                    <div className="p-2 bg-blue-50 text-cross-secondary rounded-lg">
-                        <Info size={20} />
-                    </div>
-                    <div className="text-sm">
-                        <p className="font-bold text-slate-700">Capacidade</p>
-                        <p className="text-slate-500">{room.capacity} pessoas</p>
+                <div className="flex items-center gap-3">
+                    <button
+                        onClick={() => setShowPast(!showPast)}
+                        className={`px-4 py-2.5 rounded-xl text-[9px] font-black uppercase tracking-widest border-2 transition-all flex items-center gap-2 ${
+                            showPast 
+                            ? 'bg-slate-100 border-slate-200 text-slate-500' 
+                            : 'bg-white border-cross-secondary text-cross-secondary hover:bg-cross-secondary/5'
+                        }`}
+                    >
+                        <History size={14} />
+                        {showPast ? 'Ocultar Passadas' : 'Ver Histórico'}
+                    </button>
+                    <div className="flex items-center gap-4 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                        <div className="p-2 bg-blue-50 text-cross-secondary rounded-lg">
+                            <Info size={20} />
+                        </div>
+                        <div className="text-sm">
+                            <p className="font-bold text-slate-700">Capacidade</p>
+                            <p className="text-slate-500">{room.capacity} pessoas</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -64,13 +84,19 @@ const RoomScheduleView: React.FC<RoomScheduleViewProps> = ({ room, reservations,
                         <CalendarCheck size={40} />
                     </div>
                     <h3 className="text-2xl font-bold text-cross-primary mb-2">Agenda Livre</h3>
-                    <p className="text-slate-500 max-w-xs mx-auto">Esta sala não possui reservas no momento. Aproveite para agendar seu horário!</p>
-                    <button
-                        onClick={onBack}
-                        className="mt-8 px-8 py-3 bg-cross-primary text-white font-bold rounded-xl hover:bg-opacity-90 transition-all shadow-lg shadow-blue-100"
-                    >
-                        Voltar e Reservar
-                    </button>
+                    <p className="text-slate-500 max-w-xs mx-auto">
+                        {showPast 
+                            ? "Não há registros de reuniões nesta sala." 
+                            : "Esta sala não possui reservas futuras no momento. Aproveite para agendar seu horário!"}
+                    </p>
+                    {!showPast && (
+                        <button
+                            onClick={onBack}
+                            className="mt-8 px-8 py-3 bg-cross-primary text-white font-bold rounded-xl hover:bg-opacity-90 transition-all shadow-lg shadow-blue-100"
+                        >
+                            Voltar e Reservar
+                        </button>
+                    )}
                 </div>
             ) : (
                 <div className="space-y-10">
@@ -99,14 +125,14 @@ const RoomScheduleView: React.FC<RoomScheduleViewProps> = ({ room, reservations,
                                             <div>
                                                 <h4 className="font-bold text-cross-primary text-lg">{res.description}</h4>
                                                 <div className="flex items-center gap-4 mt-1">
-                          <span className="text-xs text-slate-500 flex items-center gap-1 font-medium">
-                            <User size={14} className="text-slate-400" />
-                              {res.userName}
-                          </span>
                                                     <span className="text-xs text-slate-500 flex items-center gap-1 font-medium">
-                            <Calendar size={14} className="text-slate-400" />
-                            Ref: {res.id}
-                          </span>
+                                                        <User size={14} className="text-slate-400" />
+                                                        {res.userName}
+                                                    </span>
+                                                    <span className="text-xs text-slate-500 flex items-center gap-1 font-medium">
+                                                        <Calendar size={14} className="text-slate-400" />
+                                                        Ref: {res.id}
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>

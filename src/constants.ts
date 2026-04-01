@@ -9,7 +9,7 @@ export const ROOMS: Room[] = [
     capacity: 4,
     description: 'Ambiente reservado e tecnológico, ideal para sprints criativas, chamadas de vídeo ou alinhamentos rápidos.',
     imageUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1200',
-    features: ['Smart TV 42"', 'Quadro Branco', 'Ar Condicionado', 'Wi-Fi 6G'],
+    features: ['Smart TV 42', 'Ar Condicionado', 'Wi-Fi', 'Mesa com 6 lugares'],
     color: '#00B7F1', // Cyan
     themeClass: 'cyan'
   },
@@ -18,9 +18,9 @@ export const ROOMS: Room[] = [
     name: 'Sala de Conferência (Grande)',
     type: RoomType.LARGE,
     capacity: 15,
-    description: 'Espaço executivo amplo para apresentações de alto impacto, workshops ou reuniões estratégicas de diretoria.',
+    description: 'Espaço executivo amplo para apresentações de alto impacto, apresentações ou reuniões estratégicas de diretoria.',
     imageUrl: 'https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&q=80&w=1200',
-    features: ['Projetor 4K', 'Sistema de Som', 'Coffee Station', 'Mesa de Som', 'Wi-Fi 6G'],
+    features: ['Smart TV 85',  'Ar Condicionado', 'Wi-Fi', 'Mesa com 12 lugares'],
     color: '#002E5D', // Navy
     themeClass: 'navy'
   }

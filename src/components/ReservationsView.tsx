@@ -1,7 +1,7 @@
 
 import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { Reservation, Room } from '../types';
-import { Calendar, Clock, MapPin, Trash2, Users, ClipboardCheck, AlertCircle, X, Check, CalendarDays, Timer, Search, Filter, Eraser, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
+import { Calendar, Clock, MapPin, Trash2, Users, ClipboardCheck, AlertCircle, X, Check, CalendarDays, Timer, Search, Filter, Eraser, ChevronLeft, ChevronRight, ChevronDown, History } from 'lucide-react';
 
 interface ReservationsViewProps {
     reservations: Reservation[];
@@ -11,6 +11,7 @@ interface ReservationsViewProps {
 
 const ReservationsView: React.FC<ReservationsViewProps> = ({ reservations, rooms, onDelete }) => {
     const [reservationToDelete, setReservationToDelete] = useState<string | null>(null);
+    const [showPastReservations, setShowPastReservations] = useState(false);
     const calendarRef = useRef<HTMLDivElement>(null);
 
     // Estados para Filtros
@@ -64,6 +65,12 @@ const ReservationsView: React.FC<ReservationsViewProps> = ({ reservations, rooms
         const safeReservations = Array.isArray(reservations) ? reservations : [];
         let filtered = [...safeReservations];
 
+        const todayStr = new Date().toISOString().split('T')[0];
+
+        if (!showPastReservations && !filterDate) {
+            filtered = filtered.filter(res => res.date >= todayStr);
+        }
+
         if (filterRoom !== 'all') {
             filtered = filtered.filter(res => res.roomId === filterRoom);
         }
@@ -94,7 +101,7 @@ const ReservationsView: React.FC<ReservationsViewProps> = ({ reservations, rooms
         });
 
         return Object.entries(groups).sort(([dateA], [dateB]) => dateA.localeCompare(dateB));
-    }, [reservations, filterRoom, filterDate, filterSearch]);
+    }, [reservations, filterRoom, filterDate, filterSearch, showPastReservations]);
 
     const handleConfirmDelete = () => {
         if (reservationToDelete) {
@@ -112,18 +119,34 @@ const ReservationsView: React.FC<ReservationsViewProps> = ({ reservations, rooms
 
     const hasActiveFilters = filterRoom !== 'all' || filterDate !== '' || filterSearch !== '';
 
+    // Cálculo do total de eventos visíveis
+    const totalEventsVisible = useMemo(() => {
+        return filteredAndGroupedReservations.reduce((acc, [_, dayRes]) => acc + dayRes.length, 0);
+    }, [filteredAndGroupedReservations]);
+
     return (
-        <div className="max-w-5xl mx-auto space-y-6 md:space-y-8 animate-in fade-in duration-500 pb-10">
+        <div className="max-w-7xl mx-auto space-y-6 md:space-y-8 animate-in fade-in duration-500 pb-10">
             {/* Header da Agenda */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-slate-200 pb-6 md:pb-10">
                 <div className="space-y-1">
                     <h2 className="text-3xl md:text-4xl font-bold text-cross-primary tracking-tight">Agenda Geral</h2>
                     <p className="text-slate-400 text-sm md:text-base font-medium">Acompanhe todos os compromissos nos espaços.</p>
                 </div>
-                <div className="w-full md:w-auto">
+                <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4 w-full md:w-auto">
+                    <button
+                        onClick={() => setShowPastReservations(!showPastReservations)}
+                        className={`px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all border-2 flex items-center justify-center gap-2 ${
+                            showPastReservations 
+                            ? 'bg-slate-100 border-slate-200 text-slate-500 hover:bg-slate-200' 
+                            : 'bg-white border-cross-secondary text-cross-secondary hover:bg-cross-secondary/5'
+                        }`}
+                    >
+                        <History size={16} />
+                        {showPastReservations ? 'Esconder Passadas' : 'Ver Histórico'}
+                    </button>
                     <div className="bg-cross-primary text-white px-5 py-3 rounded-2xl shadow-lg flex items-center justify-center md:justify-start gap-3">
                         <CalendarDays size={18} />
-                        <span className="text-[10px] font-black uppercase tracking-[0.1em]">{Array.isArray(reservations) ? reservations.length : 0} Eventos</span>
+                        <span className="text-[10px] font-black uppercase tracking-[0.1em]">{totalEventsVisible} Eventos</span>
                     </div>
                 </div>
             </div>

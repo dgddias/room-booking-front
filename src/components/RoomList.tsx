@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Room } from '@/src/types.ts';
-import { Users, Wifi, Tv, Wind, Coffee, ArrowRight, CalendarSearch } from 'lucide-react';
+import {Users, Wifi, Tv, Wind, Coffee, ArrowRight, CalendarSearch, Table2Icon, Table, TableIcon} from 'lucide-react';
 
 interface RoomListProps {
   rooms: Room[];
@@ -51,9 +51,8 @@ const RoomList: React.FC<RoomListProps> = ({ rooms, onBook, onViewSchedule }) =>
                   <div key={idx} className="flex items-center gap-2 text-[10px] font-black text-slate-400 bg-slate-50 px-4 py-2 rounded-xl uppercase tracking-widest border border-slate-100">
                     {feature.toLowerCase().includes('wi-fi') && <Wifi size={14} className={colorClass} />}
                     {feature.toLowerCase().includes('tv') && <Tv size={14} className={colorClass} />}
-                    {feature.toLowerCase().includes('projetor') && <Tv size={14} className={colorClass} />}
-                    {feature.toLowerCase().includes('ar') && <Wind size={14} className={colorClass} />}
-                    {feature.toLowerCase().includes('coffee') && <Coffee size={14} className={colorClass} />}
+                    {feature.toLowerCase().includes('ar condicionado') && <Wind size={14} className={colorClass} />}
+                    {feature.toLowerCase().includes('mesa') && <Table2Icon size={14} className={colorClass} />}
                     {feature}
                   </div>
                 ))}

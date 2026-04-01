@@ -7,9 +7,8 @@ import ReservationsView from './components/ReservationsView.tsx';
 import RoomScheduleView from './components/RoomScheduleView.tsx';
 
 import {Package, CalendarCheck, Home, Loader2, AlertTriangle} from 'lucide-react';
-import logoSymbol from "@/src/assets/images/symbol-cross.svg";
 import Header2 from "@/src/components/Header2.tsx";
-import {api} from "@/src/services/api.ts";
+import {apiService} from "@/src/services/api.service.ts";
 import Footer from "@/src/components/Footer.tsx";
 
 const App: React.FC = () => {
@@ -29,7 +28,7 @@ const App: React.FC = () => {
         const fetchReservations = async () => {
             setIsLoading(true);
             try {
-                const response = await api.get(`/reservations`);
+                const response = await apiService.get(`/reservations`);
                 // Garantir que os dados recebidos sejam um array
                 if (Array.isArray(response.data)) {
                     setReservations(response.data);
@@ -39,7 +38,7 @@ const App: React.FC = () => {
                 }
             } catch (err) {
                 console.error('Erro ao buscar reservas do servidor:', err);
-                setError('Não foi possível sincronizar com o servidor. Usando dados locais.');
+                setError('Não foi possível buscar as reservas no Backend');
             } finally {
                 setIsLoading(false);
             }
@@ -73,7 +72,7 @@ const App: React.FC = () => {
 
         try {
             // Envio para o backend
-            await api.post(`/reservations`, newReservation);
+            await apiService.post(`/reservations`, newReservation);
 
             setReservations(prev => [...prev, newReservation]);
             setSelectedRoom(null);
@@ -95,7 +94,7 @@ const App: React.FC = () => {
         setIsLoading(true);
         try {
             // Notifica backend da exclusão
-            await api.delete(`/reservations/${id}`);
+            await apiService.delete(`/reservations/${id}`);
 
             setReservations(prev => prev.filter(r => r.id !== id));
             console.log(`Reserva ${id} removida do backend`);
@@ -152,7 +151,7 @@ const App: React.FC = () => {
                                 </div>
                                 <div>
                                     <h4 className="font-bold text-cross-primary mb-1">Equipadas</h4>
-                                    <p className="text-sm text-slate-500">Tudo pronto: de quadros brancos a projetores 4K.</p>
+                                    <p className="text-sm text-slate-500">Tudo pronto: televisores 4K e internet de alta velocidade.</p>
                                 </div>
                             </div>
                             <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-start gap-4">
